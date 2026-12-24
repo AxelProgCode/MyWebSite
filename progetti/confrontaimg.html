@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CompareM3 - Confronto Immagini</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Roboto & Material Symbols -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Roboto', 'sans-serif'],
+                    },
+                    colors: {
+                        m3: {
+                            // Light Mode Tokens (Neutral/Indigo Tonal Palette)
+                            primary: 'var(--md-sys-color-primary)',
+                            'on-primary': 'var(--md-sys-color-on-primary)',
+                            'primary-container': 'var(--md-sys-color-primary-container)',
+                            'on-primary-container': 'var(--md-sys-color-on-primary-container)',
+                            secondary: 'var(--md-sys-color-secondary)',
+                            'secondary-container': 'var(--md-sys-color-secondary-container)',
+                            'on-secondary-container': 'var(--md-sys-color-on-secondary-container)',
+                            surface: 'var(--md-sys-color-surface)',
+                            'surface-dim': 'var(--md-sys-color-surface-dim)',
+                            'surface-container': 'var(--md-sys-color-surface-container)',
+                            'surface-container-high': 'var(--md-sys-color-surface-container-high)',
+                            'surface-container-highest': 'var(--md-sys-color-surface-container-highest)',
+                            'on-surface': 'var(--md-sys-color-on-surface)',
+                            'on-surface-variant': 'var(--md-sys-color-on-surface-variant)',
+                            outline: 'var(--md-sys-color-outline)',
+                            'outline-variant': 'var(--md-sys-color-outline-variant)',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Material Design 3 Color Variables */
+        :root {
+            --md-sys-color-primary: #4A5C92;
+            --md-sys-color-on-primary: #FFFFFF;
+            --md-sys-color-primary-container: #DBE1FF;
+            --md-sys-color-on-primary-container: #001849;
+            --md-sys-color-secondary: #585E71;
+            --md-sys-color-secondary-container: #DCE2F9;
+            --md-sys-color-on-secondary-container: #151B2C;
+            --md-sys-color-surface: #FAF8FF;
+            --md-sys-color-surface-dim: #DAD9E0;
+            --md-sys-color-surface-container: #EEEDF4;
+            --md-sys-color-surface-container-high: #E8E7EE;
+            --md-sys-color-surface-container-highest: #E2E2E9;
+            --md-sys-color-on-surface: #1A1B20;
+            --md-sys-color-on-surface-variant: #45464F;
+            --md-sys-color-outline: #757680;
+            --md-sys-color-outline-variant: #C5C6D0;
+        }
+
+        .dark {
+            --md-sys-color-primary: #B4C5FF;
+            --md-sys-color-on-primary: #192E60;
+            --md-sys-color-primary-container: #324478;
+            --md-sys-color-on-primary-container: #DBE1FF;
+            --md-sys-color-secondary: #C0C6DC;
+            --md-sys-color-secondary-container: #404659;
+            --md-sys-color-on-secondary-container: #DCE2F9;
+            --md-sys-color-surface: #121318;
+            --md-sys-color-surface-dim: #121318;
+            --md-sys-color-surface-container: #1E1F25;
+            --md-sys-color-surface-container-high: #282A2F;
+            --md-sys-color-surface-container-highest: #33343A;
+            --md-sys-color-on-surface: #E2E2E9;
+            --md-sys-color-on-surface-variant: #C5C6D0;
+            --md-sys-color-outline: #8F909A;
+            --md-sys-color-outline-variant: #45464F;
+        }
+
+        body {
+            background-color: var(--md-sys-color-surface);
+            color: var(--md-sys-color-on-surface);
+            transition: background-color 0.3s ease, color 0.3s ease;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: pan-y;
+        }
+
+        /* Material Symbols styling */
+        .material-symbols-rounded {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            transition: font-variation-settings 0.2s ease;
+        }
+        .active-tool .material-symbols-rounded {
+            font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+        }
+
+        /* Custom Range Slider M3 Style */
+        input[type="range"].m3-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+            height: 24px;
+        }
+        input[type="range"].m3-slider::-webkit-slider-runnable-track {
+            background: var(--md-sys-color-surface-container-highest);
+            height: 6px;
+            border-radius: 9999px;
+        }
+        input[type="range"].m3-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -7px;
+            background-color: var(--md-sys-color-primary);
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"].m3-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* Checkerboard background for transparent images */
+        .checkerboard {
+            background-image: 
+                linear-gradient(45deg, var(--md-sys-color-surface-container-high) 25%, transparent 25%), 
+                linear-gradient(-45deg, var(--md-sys-color-surface-container-high) 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, var(--md-sys-color-surface-container-high) 75%), 
+                linear-gradient(-45deg, transparent 75%, var(--md-sys-color-surface-container-high) 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+
+        /* Hide scrollbars cleanly */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Canvas container cursor rules */
+        .cursor-ew { cursor: ew-resize; }
+        .cursor-ns { cursor: ns-resize; }
+        .cursor-hold { cursor: pointer; }
+        .cursor-none { cursor: none; }
+
+        /* Smooth clip-path transitions when clicking/resetting (disabled while dragging) */
+        .smooth-clip {
+            transition: clip-path 0.2s cubic-bezier(0.2, 0, 0, 1);
+        }
+    </style>
+</head>
+<body class="h-[100dvh] w-screen overflow-hidden flex flex-col font-sans antialiased">
+
+    <!-- Top App Bar (Material 3) -->
+    <header class="h-14 sm:h-16 px-2.5 sm:px-6 flex items-center justify-between gap-2 bg-m3-surface shrink-0 z-20">
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-m3-primary-container text-m3-on-primary-container flex items-center justify-center">
+                <span class="material-symbols-rounded text-[20px] sm:text-[24px]">compare</span>
+            </div>
+            <div>
+                <h1 class="text-base sm:text-lg font-medium tracking-tight leading-none text-m3-on-surface">CompareM3</h1>
+                <p class="text-xs text-m3-on-surface-variant hidden sm:block mt-0.5">Studio confronto immagini</p>
+            </div>
+        </div>
+
+        <!-- Upload & Actions -->
+        <div class="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar">
+            <!-- Upload Before -->
+            <label class="cursor-pointer h-9 sm:h-10 px-2.5 sm:px-4 rounded-full bg-m3-surface-container-high hover:bg-m3-surface-container-highest text-m3-on-surface text-xs sm:text-sm font-medium flex items-center gap-1.5 sm:gap-2 transition-colors shrink-0">
+                <span class="material-symbols-rounded text-[18px] sm:text-[20px]">image</span>
+                <span class="hidden sm:inline">Carica Prima</span>
+                <span class="sm:hidden">Prima</span>
+                <input type="file" id="uploadBefore" accept="image/*" class="hidden">
+            </label>
+
+            <!-- Upload After -->
+            <label class="cursor-pointer h-9 sm:h-10 px-2.5 sm:px-4 rounded-full bg-m3-surface-container-high hover:bg-m3-surface-container-highest text-m3-on-surface text-xs sm:text-sm font-medium flex items-center gap-1.5 sm:gap-2 transition-colors shrink-0">
+                <span class="material-symbols-rounded text-[18px] sm:text-[20px]">add_photo_alternate</span>
+                <span class="hidden sm:inline">Carica Dopo</span>
+                <span class="sm:hidden">Dopo</span>
+                <input type="file" id="uploadAfter" accept="image/*" class="hidden">
+            </label>
+
+            <!-- Swap Images -->
+            <button id="btnSwap" title="Scambia immagini Prima/Dopo" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full hover:bg-m3-surface-container-high text-m3-on-surface-variant flex items-center justify-center transition-colors shrink-0">
+                <span class="material-symbols-rounded text-[20px]">swap_horiz</span>
+            </button>
+
+            <!-- Toggle Labels -->
+            <button id="btnLabels" title="Mostra/Nascondi etichette" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full hover:bg-m3-surface-container-high text-m3-on-surface-variant flex items-center justify-center transition-colors shrink-0">
+                <span class="material-symbols-rounded text-[20px]">label</span>
+            </button>
+
+            <!-- Theme Toggle -->
+            <button id="btnTheme" title="Cambia tema Chiaro/Scuro" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full hover:bg-m3-surface-container-high text-m3-on-surface-variant flex items-center justify-center transition-colors shrink-0">
+                <span class="material-symbols-rounded text-[20px]" id="themeIcon">dark_mode</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace Area -->
+    <main class="flex-1 px-2 sm:px-6 pb-1 sm:pb-2 flex flex-col items-center justify-center min-h-0 relative">
+        
+        <!-- Comparison Stage Card -->
+        <div id="stageWrapper" class="relative w-full h-full max-w-6xl bg-m3-surface-container rounded-[20px] sm:rounded-[28px] overflow-hidden shadow-sm border border-m3-outline-variant/40 flex items-center justify-center checkerboard">
+            
+            <!-- Drop Zone Overlay -->
+            <div id="dropOverlay" class="absolute inset-0 bg-m3-primary-container/80 backdrop-blur-sm z-50 hidden flex-col items-center justify-center text-m3-on-primary-container border-4 border-dashed border-m3-primary rounded-[28px]">
+                <span class="material-symbols-rounded text-6xl mb-2">upload_file</span>
+                <p class="text-xl font-medium">Rilascia qui le immagini</p>
+                <p class="text-sm opacity-80">Puoi trascinare 1 o 2 immagini contemporaneamente</p>
+            </div>
+
+            <!-- Interactive Comparison Canvas (Modes: split-v, split-h, hold, opacity, loupe, difference) -->
+            <div id="compareContainer" class="relative w-full h-full flex items-center justify-center overflow-hidden touch-none">
+                
+                <!-- Base Image (AFTER / DOPO) -->
+                <img id="imgAfter" src="" alt="Dopo" class="max-w-full max-h-full object-contain pointer-events-none select-none block" draggable="false">
+                
+                <!-- Overlay Image (BEFORE / PRIMA) -->
+                <img id="imgBefore" src="" alt="Prima" class="absolute max-w-full max-h-full object-contain pointer-events-none select-none block" draggable="false">
+
+                <!-- Vertical Split Line & Handle (Minimal) -->
+                <div id="handleV" class="absolute top-0 bottom-0 w-px bg-white/80 shadow-[0_0_4px_rgba(0,0,0,0.45)] pointer-events-none z-20 hidden">
+                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-10 rounded-full bg-white/90 shadow-md border border-black/15 backdrop-blur-sm"></div>
+                </div>
+
+                <!-- Horizontal Split Line & Handle (Minimal) -->
+                <div id="handleH" class="absolute left-0 right-0 h-px bg-white/80 shadow-[0_0_4px_rgba(0,0,0,0.45)] pointer-events-none z-20 hidden">
+                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-1.5 rounded-full bg-white/90 shadow-md border border-black/15 backdrop-blur-sm"></div>
+                </div>
+
+                <!-- Loupe / Spotlight Circle (Shows BEFORE image inside) -->
+                <div id="loupeRing" class="absolute rounded-full border-2 border-white shadow-[0_0_0_2px_rgba(0,0,0,0.25),0_8px_24px_rgba(0,0,0,0.35)] pointer-events-none z-20 hidden -translate-x-1/2 -translate-y-1/2"></div>
+
+                <!-- Floating Labels -->
+                <div id="labelBefore" class="label-badge absolute top-4 left-4 px-3 py-1 rounded-full bg-black/55 backdrop-blur-md text-white text-xs font-medium tracking-wide z-30 pointer-events-none transition-opacity duration-200">
+                    PRIMA
+                </div>
+                <div id="labelAfter" class="label-badge absolute top-4 right-4 px-3 py-1 rounded-full bg-black/55 backdrop-blur-md text-white text-xs font-medium tracking-wide z-30 pointer-events-none transition-opacity duration-200">
+                    DOPO
+                </div>
+
+                <!-- Hold Mode Hint Pill -->
+                <div id="holdHint" class="absolute bottom-5 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-black/65 backdrop-blur-md text-white text-xs sm:text-sm font-medium flex items-center gap-2 z-30 pointer-events-none hidden transition-all duration-150">
+                    <span class="material-symbols-rounded text-[18px]">touch_app</span>
+                    <span id="holdHintText">Tieni premuto per vedere PRIMA</span>
+                </div>
+            </div>
+
+            <!-- Side by Side View Container (Hidden by default) -->
+            <div id="sideBySideContainer" class="hidden w-full h-full grid grid-cols-1 md:grid-cols-2 gap-2 p-2">
+                <div class="relative bg-m3-surface-container-high rounded-2xl overflow-hidden flex items-center justify-center">
+                    <img id="sbsBefore" src="" alt="Prima" class="max-w-full max-h-full object-contain select-none" draggable="false">
+                    <span class="label-badge absolute top-3 left-3 px-3 py-1 rounded-full bg-black/55 backdrop-blur-md text-white text-xs font-medium">PRIMA</span>
+                </div>
+                <div class="relative bg-m3-surface-container-high rounded-2xl overflow-hidden flex items-center justify-center">
+                    <img id="sbsAfter" src="" alt="Dopo" class="max-w-full max-h-full object-contain select-none" draggable="false">
+                    <span class="label-badge absolute top-3 right-3 px-3 py-1 rounded-full bg-black/55 backdrop-blur-md text-white text-xs font-medium">DOPO</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Contextual Parameter Bar (for Opacity & Loupe Size) -->
+        <div id="contextControls" class="hidden absolute bottom-3 sm:bottom-6 z-40 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-m3-surface-container-high/95 backdrop-blur-md shadow-lg border border-m3-outline-variant/50 flex items-center gap-3 sm:gap-4 w-[calc(100%-2rem)] max-w-[300px]">
+            <span id="contextIcon" class="material-symbols-rounded text-m3-primary text-[20px]">opacity</span>
+            <input type="range" id="contextSlider" min="0" max="100" value="50" class="m3-slider flex-1">
+            <span id="contextValue" class="text-xs font-medium text-m3-on-surface w-9 text-right tabular-nums">50%</span>
+        </div>
+
+    </main>
+
+    <!-- Bottom Floating M3 Tool Dock -->
+    <footer class="py-2 sm:py-3 px-2 sm:px-3 flex justify-center shrink-0 z-30 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+        <nav aria-label="Strumenti di confronto" class="flex items-center gap-1 p-1 sm:p-1.5 bg-m3-surface-container-high rounded-full shadow-md border border-m3-outline-variant/40 overflow-x-auto no-scrollbar max-w-full">
+            
+            <button data-mode="split-v" class="tool-btn active-tool px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap shrink-0">
+                <span class="material-symbols-rounded text-[18px] sm:text-[20px]">vertical_split</span>
+                <span>Verticale</span>
+            </button>
+
+            <button data-mode="split-h" class="tool-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap shrink-0">
+                <span class="material-symbols-rounded text-[18px] sm:text-[20px]">horizontal_split</span>
+                <span>Orizzontale</span>
+            </button>
+
+            <button data-mode="hold" class="tool-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap shrink-0">
+                <span class="material-symbols-rounded text-[18px] sm:text-[20px]">touch_app</span>
+                <span class="hidden sm:inline">Tieni premuto</span>
+                <span class="sm:hidden">Premi</span>
+            </button>
+
+            <button data-mode="loupe" class="tool-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap shrink-0">
+                <span class="material-symbols-rounded text-[18px] sm:text-[20px]">lens_blur</span>
+                <span>Lente</span>
+            </button>
+
+            <button data-mode="opacity" class="tool-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap shrink-0">
+                <span class="material-symbols-rounded text-[18px] sm:text-[20px]">opacity</span>
+                <span>Opacità</span>
+            </button>
+
+            <button data-mode="side" class="tool-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap shrink-0">
+                <span class="material-symbols-rounded text-[18px] sm:text-[20px]">view_column_2</span>
+                <span>Affiancate</span>
+            </button>
+
+            <button data-mode="difference" class="tool-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap shrink-0">
+                <span class="material-symbols-rounded text-[18px] sm:text-[20px]">difference</span>
+                <span>Differenza</span>
+            </button>
+
+        </nav>
+    </footer>
+
+    <!-- Toast Notification (replaces alert) -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-full bg-m3-on-surface text-m3-surface text-sm font-medium shadow-lg z-50 opacity-0 pointer-events-none transition-all duration-300 translate-y-2">
+        Messaggio
+    </div>
+
+    <script>
+        /**
+         * CompareM3 - Applicazione per il confronto immagini in stile Material Design 3
+         */
+
+        // Genera immagini SVG di esempio ad alta qualità (funzionano sempre offline senza errori CORS)
+        function generateSampleImages() {
+            // Immagine PRIMA: Paesaggio minimale "Alba / B&N / Desaturato"
+            const svgBefore = `
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750">
+                <defs>
+                    <linearGradient id="skyB" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#4A4E5A"/>
+                        <stop offset="60%" stop-color="#8A8F9B"/>
+                        <stop offset="100%" stop-color="#C8CBD1"/>
+                    </linearGradient>
+                    <linearGradient id="m1B" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#6B707B"/>
+                        <stop offset="100%" stop-color="#3F434C"/>
+                    </linearGradient>
+                    <linearGradient id="m2B" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#494D57"/>
+                        <stop offset="100%" stop-color="#25272C"/>
+                    </linearGradient>
+                </defs>
+                <rect width="1200" height="750" fill="url(#skyB)"/>
+                <circle cx="880" cy="210" r="95" fill="#E8EAEF" opacity="0.85"/>
+                <path d="M0 520 Q 250 320 520 470 T 1200 390 L 1200 750 L 0 750 Z" fill="url(#m1B)"/>
+                <path d="M0 580 Q 320 440 650 540 T 1200 490 L 1200 750 L 0 750 Z" fill="url(#m2B)"/>
+                <path d="M0 640 Q 450 580 900 660 T 1200 620 L 1200 750 L 0 750 Z" fill="#181A1E"/>
+                <text x="60" y="690" fill="rgba(255,255,255,0.45)" font-family="Roboto, sans-serif" font-size="24" font-weight="500" letter-spacing="4">ORIGINALE / NEUTRO</text>
+            </svg>`;
+
+            // Immagine DOPO: Stesso paesaggio con "Color Grading Vibrante / Tramonto"
+            const svgAfter = `
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750">
+                <defs>
+                    <linearGradient id="skyA" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#1E1B4B"/>
+                        <stop offset="45%" stop-color="#7C3AED"/>
+                        <stop offset="80%" stop-color="#F43F5E"/>
+                        <stop offset="100%" stop-color="#FBBF24"/>
+                    </linearGradient>
+                    <linearGradient id="m1A" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#4C1D95"/>
+                        <stop offset="100%" stop-color="#1E1B4B"/>
+                    </linearGradient>
+                    <linearGradient id="m2A" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#312E81"/>
+                        <stop offset="100%" stop-color="#0F172A"/>
+                    </linearGradient>
+                </defs>
+                <rect width="1200" height="750" fill="url(#skyA)"/>
+                <circle cx="880" cy="210" r="110" fill="#FEF08A" opacity="0.95"/>
+                <circle cx="880" cy="210" r="150" fill="#FDE047" opacity="0.25"/>
+                <path d="M0 520 Q 250 320 520 470 T 1200 390 L 1200 750 L 0 750 Z" fill="url(#m1A)"/>
+                <path d="M0 580 Q 320 440 650 540 T 1200 490 L 1200 750 L 0 750 Z" fill="url(#m2A)"/>
+                <path d="M0 640 Q 450 580 900 660 T 1200 620 L 1200 750 L 0 750 Z" fill="#090D16"/>
+                <text x="60" y="690" fill="rgba(255,255,255,0.65)" font-family="Roboto, sans-serif" font-size="24" font-weight="500" letter-spacing="4">COLOR GRADING / HDR</text>
+            </svg>`;
+
+            return {
+                before: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgBefore),
+                after: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgAfter)
+            };
+        }
+
+        // Stato dell'applicazione
+        const state = {
+            mode: 'split-v', // split-v | split-h | hold | loupe | opacity | side | difference
+            splitPos: 50,    // 0 - 100%
+            opacity: 50,     // 0 - 100%
+            loupeRadius: 110,// px
+            loupeX: 50,      // % rispetto al contenitore
+            loupeY: 50,      // % rispetto al contenitore
+            isDragging: false,
+            isHolding: false,
+            showLabels: true,
+            beforeSrc: '',
+            afterSrc: ''
+        };
+
+        // Riferimenti DOM
+        const dom = {
+            compareContainer: document.getElementById('compareContainer'),
+            sideBySideContainer: document.getElementById('sideBySideContainer'),
+            stageWrapper: document.getElementById('stageWrapper'),
+            dropOverlay: document.getElementById('dropOverlay'),
+            imgBefore: document.getElementById('imgBefore'),
+            imgAfter: document.getElementById('imgAfter'),
+            sbsBefore: document.getElementById('sbsBefore'),
+            sbsAfter: document.getElementById('sbsAfter'),
+            handleV: document.getElementById('handleV'),
+            handleH: document.getElementById('handleH'),
+            loupeRing: document.getElementById('loupeRing'),
+            labelBefore: document.getElementById('labelBefore'),
+            labelAfter: document.getElementById('labelAfter'),
+            holdHint: document.getElementById('holdHint'),
+            holdHintText: document.getElementById('holdHintText'),
+            contextControls: document.getElementById('contextControls'),
+            contextIcon: document.getElementById('contextIcon'),
+            contextSlider: document.getElementById('contextSlider'),
+            contextValue: document.getElementById('contextValue'),
+            toolBtns: document.querySelectorAll('.tool-btn'),
+            uploadBefore: document.getElementById('uploadBefore'),
+            uploadAfter: document.getElementById('uploadAfter'),
+            btnSwap: document.getElementById('btnSwap'),
+            btnLabels: document.getElementById('btnLabels'),
+            btnTheme: document.getElementById('btnTheme'),
+            themeIcon: document.getElementById('themeIcon'),
+            toast: document.getElementById('toast')
+        };
+
+        // Mostra notifica Toast
+        let toastTimer;
+        function showToast(msg) {
+            dom.toast.textContent = msg;
+            dom.toast.classList.remove('opacity-0', 'translate-y-2');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                dom.toast.classList.add('opacity-0', 'translate-y-2');
+            }, 2400);
+        }
+
+        // Imposta le immagini
+        function setImages(beforeSrc, afterSrc) {
+            if (beforeSrc) {
+                state.beforeSrc = beforeSrc;
+                dom.imgBefore.src = beforeSrc;
+                dom.sbsBefore.src = beforeSrc;
+            }
+            if (afterSrc) {
+                state.afterSrc = afterSrc;
+                dom.imgAfter.src = afterSrc;
+                dom.sbsAfter.src = afterSrc;
+            }
+            renderView();
+        }
+
+        // Aggiorna la UI in base alla modalità e ai parametri correnti
+        function renderView() {
+            const { mode, splitPos, opacity, loupeRadius, loupeX, loupeY, isHolding, showLabels } = state;
+
+            // Reset classi base
+            dom.compareContainer.classList.toggle('hidden', mode === 'side');
+            dom.sideBySideContainer.classList.toggle('hidden', mode !== 'side');
+            
+            dom.handleV.classList.add('hidden');
+            dom.handleH.classList.add('hidden');
+            dom.loupeRing.classList.add('hidden');
+            dom.holdHint.classList.add('hidden');
+            dom.contextControls.classList.add('hidden');
+
+            dom.imgBefore.style.mixBlendMode = 'normal';
+            dom.imgBefore.style.opacity = '1';
+            dom.imgBefore.style.clipPath = 'none';
+            dom.compareContainer.classList.remove('cursor-ew', 'cursor-ns', 'cursor-hold', 'cursor-none');
+
+            // Gestione etichette
+            document.querySelectorAll('.label-badge').forEach(el => {
+                el.style.opacity = showLabels ? '1' : '0';
+            });
+
+            // Configurazione per singola modalità
+            switch (mode) {
+                case 'split-v':
+                    dom.compareContainer.classList.add('cursor-ew');
+                    dom.handleV.classList.remove('hidden');
+                    dom.handleV.style.left = `${splitPos}%`;
+                    dom.imgBefore.style.clipPath = `inset(0 ${100 - splitPos}% 0 0)`;
+                    break;
+
+                case 'split-h':
+                    dom.compareContainer.classList.add('cursor-ns');
+                    dom.handleH.classList.remove('hidden');
+                    dom.handleH.style.top = `${splitPos}%`;
+                    dom.imgBefore.style.clipPath = `inset(0 0 ${100 - splitPos}% 0)`;
+                    break;
+
+                case 'hold':
+                    dom.compareContainer.classList.add('cursor-hold');
+                    dom.holdHint.classList.remove('hidden');
+                    if (isHolding) {
+                        dom.imgBefore.style.opacity = '1';
+                        dom.holdHintText.textContent = 'Rilascia per vedere DOPO';
+                        dom.labelBefore.style.opacity = showLabels ? '1' : '0';
+                        dom.labelAfter.style.opacity = '0';
+                    } else {
+                        dom.imgBefore.style.opacity = '0';
+                        dom.holdHintText.textContent = 'Tieni premuto per vedere PRIMA';
+                        dom.labelBefore.style.opacity = '0';
+                        dom.labelAfter.style.opacity = showLabels ? '1' : '0';
+                    }
+                    break;
+
+                case 'loupe':
+                    dom.compareContainer.classList.add('cursor-none');
+                    dom.loupeRing.classList.remove('hidden');
+                    dom.contextControls.classList.remove('hidden');
+                    dom.contextIcon.textContent = 'radio_button_unchecked';
+                    dom.contextSlider.min = 40;
+                    dom.contextSlider.max = 220;
+                    dom.contextSlider.value = loupeRadius;
+                    dom.contextValue.textContent = `${loupeRadius}px`;
+
+                    // Calcola coordinate relative all'immagine imgBefore
+                    const cRect = dom.compareContainer.getBoundingClientRect();
+                    const iRect = dom.imgBefore.getBoundingClientRect();
+                    const absX = (loupeX / 100) * cRect.width + cRect.left;
+                    const absY = (loupeY / 100) * cRect.height + cRect.top;
+
+                    const relX = absX - iRect.left;
+                    const relY = absY - iRect.top;
+
+                    dom.imgBefore.style.clipPath = `circle(${loupeRadius}px at ${relX}px ${relY}px)`;
+                    dom.loupeRing.style.width = `${loupeRadius * 2}px`;
+                    dom.loupeRing.style.height = `${loupeRadius * 2}px`;
+                    dom.loupeRing.style.left = `${loupeX}%`;
+                    dom.loupeRing.style.top = `${loupeY}%`;
+                    break;
+
+                case 'opacity':
+                    dom.contextControls.classList.remove('hidden');
+                    dom.contextIcon.textContent = 'opacity';
+                    dom.contextSlider.min = 0;
+                    dom.contextSlider.max = 100;
+                    dom.contextSlider.value = opacity;
+                    dom.contextValue.textContent = `${opacity}%`;
+                    dom.imgBefore.style.opacity = opacity / 100;
+                    break;
+
+                case 'difference':
+                    dom.imgBefore.style.mixBlendMode = 'difference';
+                    dom.imgBefore.style.opacity = '1';
+                    break;
+
+                case 'side':
+                    // Gestito dal grid CSS
+                    break;
+            }
+
+            // Aggiorna stile pulsanti toolbar
+            dom.toolBtns.forEach(btn => {
+                const isActive = btn.dataset.mode === mode;
+                btn.classList.toggle('active-tool', isActive);
+                if (isActive) {
+                    btn.classList.add('bg-m3-primary-container', 'text-m3-on-primary-container');
+                    btn.classList.remove('text-m3-on-surface-variant', 'hover:bg-m3-surface-container-highest');
+                } else {
+                    btn.classList.remove('bg-m3-primary-container', 'text-m3-on-primary-container');
+                    btn.classList.add('text-m3-on-surface-variant', 'hover:bg-m3-surface-container-highest');
+                }
+            });
+        }
+
+        // Gestione coordinate puntatore (Mouse & Touch)
+        function updatePointerPosition(clientX, clientY) {
+            const rect = dom.compareContainer.getBoundingClientRect();
+            const imgRect = dom.imgAfter.getBoundingClientRect();
+
+            if (state.mode === 'split-v') {
+                const x = Math.max(0, Math.min(clientX - rect.left, rect.width));
+                state.splitPos = (x / rect.width) * 100;
+                // Allinea clipPath correttamente anche se l'immagine è più piccola del contenitore
+                const relX = Math.max(0, Math.min(clientX - imgRect.left, imgRect.width));
+                const imgPct = (relX / imgRect.width) * 100;
+                dom.handleV.style.left = `${state.splitPos}%`;
+                dom.imgBefore.style.clipPath = `inset(0 ${100 - imgPct}% 0 0)`;
+                return;
+            }
+
+            if (state.mode === 'split-h') {
+                const y = Math.max(0, Math.min(clientY - rect.top, rect.height));
+                state.splitPos = (y / rect.height) * 100;
+                const relY = Math.max(0, Math.min(clientY - imgRect.top, imgRect.height));
+                const imgPct = (relY / imgRect.height) * 100;
+                dom.handleH.style.top = `${state.splitPos}%`;
+                dom.imgBefore.style.clipPath = `inset(0 0 ${100 - imgPct}% 0)`;
+                return;
+            }
+
+            if (state.mode === 'loupe') {
+                const x = Math.max(0, Math.min(clientX - rect.left, rect.width));
+                const y = Math.max(0, Math.min(clientY - rect.top, rect.height));
+                state.loupeX = (x / rect.width) * 100;
+                state.loupeY = (y / rect.height) * 100;
+                renderView();
+            }
+        }
+
+        // Event Listeners sul contenitore di confronto
+        dom.compareContainer.addEventListener('pointerdown', (e) => {
+            if (state.mode === 'hold') {
+                state.isHolding = true;
+                renderView();
+            } else if (state.mode === 'split-v' || state.mode === 'split-h' || state.mode === 'loupe') {
+                state.isDragging = true;
+                dom.compareContainer.setPointerCapture(e.pointerId);
+                updatePointerPosition(e.clientX, e.clientY);
+            }
+        });
+
+        dom.compareContainer.addEventListener('pointermove', (e) => {
+            if (state.mode === 'loupe') {
+                updatePointerPosition(e.clientX, e.clientY);
+            } else if (state.isDragging) {
+                updatePointerPosition(e.clientX, e.clientY);
+            }
+        });
+
+        window.addEventListener('pointerup', () => {
+            if (state.isDragging) state.isDragging = false;
+            if (state.isHolding) {
+                state.isHolding = false;
+                renderView();
+            }
+        });
+
+        window.addEventListener('pointercancel', () => {
+            state.isDragging = false;
+            state.isHolding = false;
+            renderView();
+        });
+
+        // Cambio Tool
+        dom.toolBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.mode = btn.dataset.mode;
+                renderView();
+            });
+        });
+
+        // Slider contestuale (Opacità / Dimensione Lente)
+        dom.contextSlider.addEventListener('input', (e) => {
+            const val = parseInt(e.target.value, 10);
+            if (state.mode === 'opacity') {
+                state.opacity = val;
+            } else if (state.mode === 'loupe') {
+                state.loupeRadius = val;
+            }
+            renderView();
+        });
+
+        // Caricamento file da Input
+        function handleFileUpload(file, target) {
+            if (!file || !file.type.startsWith('image/')) {
+                showToast('Seleziona un file immagine valido');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                if (target === 'before') {
+                    setImages(e.target.result, null);
+                    showToast('Immagine "Prima" caricata');
+                } else {
+                    setImages(null, e.target.result);
+                    showToast('Immagine "Dopo" caricata');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        dom.uploadBefore.addEventListener('change', (e) => handleFileUpload(e.target.files[0], 'before'));
+        dom.uploadAfter.addEventListener('change', (e) => handleFileUpload(e.target.files[0], 'after'));
+
+        // Scambia immagini
+        dom.btnSwap.addEventListener('click', () => {
+            const temp = state.beforeSrc;
+            setImages(state.afterSrc, temp);
+            showToast('Immagini scambiate');
+        });
+
+        // Mostra/Nascondi etichette
+        dom.btnLabels.addEventListener('click', () => {
+            state.showLabels = !state.showLabels;
+            renderView();
+        });
+
+        // Tema Chiaro / Scuro
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            dom.themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        }
+        dom.btnTheme.addEventListener('click', toggleTheme);
+
+        // Drag & Drop globale sullo stage
+        let dragCounter = 0;
+        dom.stageWrapper.addEventListener('dragenter', (e) => {
+            e.preventDefault();
+            dragCounter++;
+            dom.dropOverlay.classList.remove('hidden');
+            dom.dropOverlay.classList.add('flex');
+        });
+        dom.stageWrapper.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            dragCounter--;
+            if (dragCounter === 0) {
+                dom.dropOverlay.classList.add('hidden');
+                dom.dropOverlay.classList.remove('flex');
+            }
+        });
+        dom.stageWrapper.addEventListener('dragover', (e) => e.preventDefault());
+        dom.stageWrapper.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dragCounter = 0;
+            dom.dropOverlay.classList.add('hidden');
+            dom.dropOverlay.classList.remove('flex');
+
+            const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+            if (files.length === 1) {
+                handleFileUpload(files[0], 'after');
+            } else if (files.length >= 2) {
+                handleFileUpload(files[0], 'before');
+                handleFileUpload(files[1], 'after');
+            }
+        });
+
+        // Ricalcola dimensioni al resize
+        window.addEventListener('resize', () => {
+            if (state.mode === 'loupe' || state.mode === 'split-v' || state.mode === 'split-h') {
+                renderView();
+            }
+        });
+
+        // Inizializzazione
+        window.addEventListener('DOMContentLoaded', () => {
+            // Adatta al tema di sistema all'avvio
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.classList.add('dark');
+                dom.themeIcon.textContent = 'light_mode';
+            }
+
+            const samples = generateSampleImages();
+            setImages(samples.before, samples.after);
+        });
+    </script>
+</body>
+</html>
